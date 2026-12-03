@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>ระบบติดตามเด็กปฐมวัย อ.ทุ่งยางแดง</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<meta name="description" content="ระบบติดตามเด็กปฐมวัย อ.ทุ่งยางแดง">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ติดตามเด็ก">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+  html,body{margin:0;height:100%;background:#0f766e;overflow:hidden;font-family:system-ui,"Sarabun",sans-serif}
+  #app{position:fixed;inset:0;border:0;width:100%;height:100%;background:#fff;
+       padding-top:env(safe-area-inset-top)}
+  #splash{position:fixed;inset:0;background:#0f766e;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:2;transition:opacity .35s}
+  #splash img{width:96px;height:96px;border-radius:22px;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+  #splash b{font-size:18px;text-align:center;padding:0 20px}
+  .dots i{display:inline-block;width:8px;height:8px;margin:0 3px;border-radius:50%;background:#fff;opacity:.4;animation:d 1s infinite}
+  .dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+  @keyframes d{50%{opacity:1;transform:translateY(-4px)}}
+  #msg{display:none;max-width:340px;text-align:center;line-height:1.5;padding:0 20px}
+  #msg button{margin-top:10px;padding:9px 18px;border:0;border-radius:10px;background:#fff;color:#0f766e;font-size:16px;font-weight:700}
+  #splash.done{opacity:0;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="splash">
+  <img src="icons/icon-192.png" alt="">
+  <b>ระบบติดตามเด็กปฐมวัย<br>อ.ทุ่งยางแดง</b>
+  <div class="dots" id="dots"><i></i><i></i><i></i></div>
+  <div id="msg"></div>
+</div>
+<iframe id="app" title="ระบบติดตามเด็กปฐมวัย" allow="geolocation; clipboard-write; fullscreen" referrerpolicy="no-referrer-when-downgrade"></iframe>
+<script>
+// ====== ตั้งค่า: วางลิงก์ Web app ของ Apps Script (ลงท้าย /exec) ======
+var APP_URL = 'PASTE_YOUR_APPS_SCRIPT_EXEC_URL_HERE';
+// ====================================================================
+var frame = document.getElementById('app'), splash = document.getElementById('splash'), msg = document.getElementById('msg'), dots = document.getElementById('dots');
+function say(html, btn) {
+  dots.style.display = 'none'; msg.style.display = 'block'; msg.innerHTML = html;
+  if (btn) { var b = document.createElement('button'); b.textContent = btn; b.onclick = function () { location.reload(); }; msg.appendChild(b); }
+}
+function start() {
+  if (!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/.test(APP_URL)) { say('ยังไม่ได้ตั้งค่าลิงก์ระบบ<br>(แก้ค่า APP_URL ในไฟล์ index.html)'); return; }
+  if (!navigator.onLine) { say('ไม่มีสัญญาณอินเทอร์เน็ต<br>กรุณาเชื่อมต่อแล้วลองใหม่', 'ลองใหม่'); return; }
+  frame.onload = function () { splash.classList.add('done'); };
+  frame.src = APP_URL;
+  setTimeout(function () { if (!splash.classList.contains('done')) splash.classList.add('done'); }, 12000);   // กันค้างหน้าโหลดนานเกินไป
+}
+window.addEventListener('online', function () { if (!frame.src) location.reload(); });
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+start();
+</script>
+</body>
+</html>
